@@ -125,17 +125,40 @@ function buildSuggestions(slots, groups) {
     return results;
 }
 
+// keep only the groups the teacher picked
+function filterGroups(groups, gradeId, groupId) {
+    let result = groups;
+
+    if (gradeId) {
+        result = result.filter((group) => {
+            const id = group.gradeId?._id || group.gradeId;
+            return String(id) === String(gradeId);
+        });
+    }
+
+    if (groupId) {
+        result = result.filter((group) => String(group._id) === String(groupId));
+    }
+
+    return result;
+}
+
 // load the data and return the best times
-async function getRecommendations() {
+async function getRecommendations({ gradeId = '', groupId = '' } = {}) {
     const [slots, groups] = await Promise.all([
         freeSlotRepository.findAll(),
         groupRepository.findAll({ isActive: true }),
     ]);
 
-    return buildSuggestions(slots, groups);
+    const filteredGroups = filterGroups(groups, gradeId, groupId);
+    const groupIds = new Set(filteredGroups.map((group) => String(group._id)));
+    const filteredSlots = slots.filter((slot) => groupIds.has(String(slot.groupId)));
+
+    return buildSuggestions(filteredSlots, filteredGroups);
 }
 
 module.exports = {
     buildSuggestions,
+    filterGroups,
     getRecommendations,
 };

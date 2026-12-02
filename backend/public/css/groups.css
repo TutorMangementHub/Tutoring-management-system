@@ -140,6 +140,7 @@ body { margin: 0; background: #0b0b0b; }
 
 /* Recommended session times */
 .page-heading-actions { display: flex; align-items: center; gap: 10px; }
+.recommendation-filters select { min-width: 190px; }
 .recommendation-list { display: grid; gap: 14px; }
 .recommendation-card { display: flex; align-items: center; gap: 20px; padding: 24px 26px; border: 1px solid #2b2b2b; border-radius: 15px; background: #191919; }
 .recommendation-rank { display: inline-flex; width: 46px; height: 46px; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%; background: #1677ff; color: #fff; font-size: 20px; font-weight: 700; }

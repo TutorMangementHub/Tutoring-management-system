@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const { buildSuggestions } = require('../src/services/recommendation.service');
+const { buildSuggestions, filterGroups } = require('../src/services/recommendation.service');
 const { cookieName } = require('../src/config/env');
 const { createServer } = require('../src');
 const { signAccessToken } = require('../src/utils/jwt');
@@ -69,6 +69,25 @@ test('skips a time that clashes with a better time', () => {
 
     assert.equal(results.length, 1);
     assert.equal(results[0].startLabel, '08:00');
+});
+
+test('filters groups by grade', () => {
+    const groupsWithGrades = [
+        { _id: 'g1', gradeId: { _id: 'grade1' } },
+        { _id: 'g2', gradeId: { _id: 'grade2' } },
+    ];
+
+    const results = filterGroups(groupsWithGrades, 'grade1', '');
+
+    assert.equal(results.length, 1);
+    assert.equal(results[0]._id, 'g1');
+});
+
+test('filters groups by group', () => {
+    const results = filterGroups(groups, '', 'g2');
+
+    assert.equal(results.length, 1);
+    assert.equal(results[0]._id, 'g2');
 });
 
 test('GET /recommendations sends anonymous visitors to login', async () => {

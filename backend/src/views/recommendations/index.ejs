@@ -14,15 +14,32 @@
                 <header class="page-heading page-heading-row">
                     <div>
                         <h1>Best session times</h1>
-                        <p>Times when the most students are free, based on each group's free time.</p>
+                        <p>Choose a grade, a group, or both, then generate the best times.</p>
                     </div>
                     <a class="secondary-button" href="/groups">Back to groups</a>
                 </header>
 
+                <form class="group-filters recommendation-filters" method="get" action="/recommendations">
+                    <select name="gradeId" aria-label="Filter by grade">
+                        <option value="">All grades</option>
+                        <% grades.forEach((grade) => { %>
+                            <option value="<%= grade._id %>" <%= String(filters.gradeId) === String(grade._id) ? 'selected' : '' %>><%= grade.level %></option>
+                        <% }) %>
+                    </select>
+                    <select name="groupId" aria-label="Filter by group">
+                        <option value="">All groups</option>
+                        <% groups.forEach((group) => { %>
+                            <option value="<%= group._id %>" <%= String(filters.groupId) === String(group._id) ? 'selected' : '' %>><%= group.name %> · <%= group.gradeId?.level || 'Grade' %></option>
+                        <% }) %>
+                    </select>
+                    <button class="filter-button" type="submit">Generate session times</button>
+                    <% if (filters.gradeId || filters.groupId) { %><a class="clear-filter" href="/recommendations">Clear</a><% } %>
+                </form>
+
                 <% if (recommendations.length === 0) { %>
                     <section class="empty-card">
                         <h2>No suggestions yet</h2>
-                        <p>Set free time for a group with students, then come back here.</p>
+                        <p>Set free time for a group with students, or try another grade or group.</p>
                         <a class="primary-button" href="/groups">Go to groups</a>
                     </section>
                 <% } else { %>
