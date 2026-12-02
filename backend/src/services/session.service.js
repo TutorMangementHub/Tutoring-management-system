@@ -4,6 +4,7 @@ const sessionRepository = require('../repositories/session.repository');
 const userRepository = require('../repositories/user.repository');
 const recommendationService = require('./recommendation.service');
 const { centerTimezone } = require('../config/env');
+const { formatMinutes } = require('../schemas/freeSlot.schema');
 
 const DEFAULT_LIMIT = 5;
 const WEEKDAY_BY_INDEX = [
@@ -74,6 +75,39 @@ async function getStudentUpcoming(userId, { limit = DEFAULT_LIMIT } = {}) {
     return sessions.map(toDisplay);
 }
 
+async function getTeacherCalendar({ month } = {}) {
+    const currentMonth = month || new Intl.DateTimeFormat('en-CA', {
+        timeZone: centerTimezone,
+        year: 'numeric',
+        month: '2-digit',
+    }).format(new Date());
+
+    const [year, number] = currentMonth.split('-').map(Number);
+    const monthIndex = number - 1;
+
+    // Sessions are stored at UTC midnight, so these boundaries are inclusive.
+    const from = new Date(Date.UTC(year, monthIndex, 1));
+    const to = new Date(Date.UTC(year, monthIndex + 1, 0));
+
+    // The repository already sorts by date then start time.
+    const sessions = await sessionRepository.findAll({ from, to });
+
+    return {
+        month: currentMonth,
+        monthLabel: from.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+        prevMonth: new Date(Date.UTC(year, monthIndex - 1, 1)).toISOString().slice(0, 7),
+        nextMonth: new Date(Date.UTC(year, monthIndex + 1, 1)).toISOString().slice(0, 7),
+        sessions: sessions.map((session) => ({
+            id: session._id,
+            title: session.title,
+            dateKey: session.sessionDate.toISOString().slice(0, 10),
+            startLabel: formatMinutes(session.startMin),
+            endLabel: formatMinutes(session.endMin),
+            groupNames: session.groupIds.map((group) => group.name),
+        })),
+    };
+}
+
 async function createFromRecommendation({ gradeId, day, startMin, sessionDate }) {
     const recommendations = await recommendationService.getRecommendations({ gradeId });
     const match = recommendations.find(
@@ -115,4 +149,9 @@ async function createFromRecommendation({ gradeId, day, startMin, sessionDate })
     });
 }
 
-module.exports = { getStudentCalendar, getStudentUpcoming, createFromRecommendation };
+module.exports = {
+    getStudentCalendar,
+    getStudentUpcoming,
+    getTeacherCalendar,
+    createFromRecommendation,
+};

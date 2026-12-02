@@ -12,6 +12,10 @@ const upcomingQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(50).optional(),
 });
 
+const monthQuerySchema = z.object({
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a month in YYYY-MM format').optional(),
+});
+
 const scheduleSessionParamsSchema = z.object({
     gradeId: objectId,
     day: z.enum(DAYS),
@@ -25,6 +29,7 @@ const scheduleSessionBodySchema = z.object({
 module.exports = {
     calendarQuerySchema,
     upcomingQuerySchema,
+    monthQuerySchema,
     scheduleSessionParamsSchema,
     scheduleSessionBodySchema,
 };

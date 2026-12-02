@@ -16,6 +16,7 @@ const webAuthRoutes = require('./routes/web/auth.routes');
 const webGroupRoutes = require('./routes/web/group.routes');
 const webFreeSlotRoutes = require('./routes/web/freeSlot.routes');
 const webRecommendationRoutes = require('./routes/web/recommendation.routes');
+const webCalendarRoutes = require('./routes/web/calendar.routes');
 
 const SERVICE_NAME = 'tutoring-management-api';
 
@@ -67,7 +68,6 @@ function createApp() {
     app.use(express.urlencoded({ extended: false }));
     app.use(cookieParser());
     app.use(express.static(path.join(__dirname, '../public')));
-
     app.get(['/health', '/api/health'], (_request, response) => {
         response.json({
             status: 'ok',
@@ -75,22 +75,20 @@ function createApp() {
             timestamp: new Date().toISOString(),
         });
     });
-
     app.get('/openapi.json', (_request, response) => {
         response.json(openapi);
     });
-
     app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi, {
         customSiteTitle: 'Tutoring Management API - Swagger UI',
         swaggerOptions: {
             persistAuthorization: true,
         },
     }));
-
     app.use('/', webAuthRoutes);
     app.use('/', webGroupRoutes);
     app.use('/', webFreeSlotRoutes);
     app.use('/', webRecommendationRoutes);
+    app.use('/', webCalendarRoutes);
 
     app.get('/health/ready', async (_request, response) => {
         await db.ping();
