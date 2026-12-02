@@ -20,16 +20,16 @@
                 </header>
 
                 <form class="group-filters recommendation-filters" method="get" action="/recommendations">
-                    <select name="gradeId" aria-label="Filter by grade">
+                    <select name="gradeId" aria-label="Filter by grade" id="gradeId">
                         <option value="">All grades</option>
                         <% grades.forEach((grade) => { %>
                             <option value="<%= grade._id %>" <%= String(filters.gradeId) === String(grade._id) ? 'selected' : '' %>><%= grade.level %></option>
                         <% }) %>
                     </select>
-                    <select name="groupId" aria-label="Filter by group">
+                    <select name="groupId" aria-label="Filter by group" id="groupId">
                         <option value="">All groups</option>
                         <% groups.forEach((group) => { %>
-                            <option value="<%= group._id %>" <%= String(filters.groupId) === String(group._id) ? 'selected' : '' %>><%= group.name %> · <%= group.gradeId?.level || 'Grade' %></option>
+                            <option value="<%= group._id %>" data-grade="<%= group.gradeId?._id || group.gradeId %>" <%= String(filters.groupId) === String(group._id) ? 'selected' : '' %>><%= group.name %> · <%= group.gradeId?.level || 'Grade' %></option>
                         <% }) %>
                     </select>
                     <button class="filter-button" type="submit">Generate session times</button>
@@ -61,5 +61,6 @@
             </div>
         </main>
     </div>
+    <script src="/js/recommendations.js" defer></script>
 </body>
 </html>
