@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> · Tutor Hub</title>
+    <link rel="stylesheet" href="/css/groups.css">
+</head>
+<body class="workspace-body">
+    <main class="workspace-main">
+        <div class="workspace-content">
+            <header class="page-heading">
+                <h1><%= status %> · Validation failed</h1>
+                <p><%= message %></p>
+            </header>
+
+            <section class="create-card" aria-labelledby="validation-details-title">
+                <h2 id="validation-details-title">What went wrong</h2>
+                <% if (details.length === 0) { %>
+                    <p>The request could not be processed.</p>
+                <% } else { %>
+                    <ul class="validation-details">
+                        <% details.forEach((detail) => { %>
+                            <li>
+                                <strong><%= detail.path %></strong>
+                                <span><%= detail.message %></span>
+                            </li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+                <div class="form-actions">
+                    <a class="primary-button" href="<%= backUrl %>">Go back</a>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

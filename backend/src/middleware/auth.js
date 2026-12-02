@@ -1,6 +1,6 @@
 const HttpError = require('../utils/http-error');
 
-/** Allows the request only for the given roles. Run after authentication. */
+
 function authorize(...roles) {
     return function roleGuard(request, _response, next) {
         if (!request.user) {

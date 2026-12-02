@@ -19,16 +19,16 @@ const webRecommendationRoutes = require('./routes/web/recommendation.routes');
 
 const SERVICE_NAME = 'tutoring-management-api';
 
-/**
- * Helmet's defaults include `upgrade-insecure-requests`, which makes the
- * browser rewrite every http:// request on the page to https://. On a
- * deployment served over plain HTTP that breaks form posts (the login POST
- * becomes https://... and fails with ERR_SSL_PROTOCOL_ERROR). The directive
- * is only safe once the site is actually served over TLS.
- *
- * COOP, Origin-Agent-Cluster and HSTS are likewise only honoured on a
- * trustworthy (HTTPS) origin, so they are skipped on plain HTTP.
- */
+
+
+
+
+
+
+
+
+
+
 function securityHeaders({ secure = cookieSecure } = {}) {
     if (secure) {
         return {};
@@ -38,8 +38,8 @@ function securityHeaders({ secure = cookieSecure } = {}) {
     delete directives['upgrade-insecure-requests'];
 
     return {
-        // Helmet merges `directives` into its defaults by default, which would
-        // put `upgrade-insecure-requests` straight back.
+
+
         contentSecurityPolicy: { useDefaults: false, directives },
         crossOriginOpenerPolicy: false,
         originAgentCluster: false,

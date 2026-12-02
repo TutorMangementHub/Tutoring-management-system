@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/**
- * Applies mongo-schema.js equivalents with the MongoDB Node driver.
- * Used when `mongosh` is not installed, and safe to re-run.
- *
- *   npm run db:schema
- */
+
+
+
+
+
+
 const path = require('node:path');
 
 try {

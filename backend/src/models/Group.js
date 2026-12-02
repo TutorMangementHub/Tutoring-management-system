@@ -39,7 +39,7 @@ const groupSchema = new Schema(
     { timestamps: true },
 );
 
-// One group per (grade, number).
+
 groupSchema.index({ gradeId: 1, number: 1 }, { unique: true });
 groupSchema.index({ name: 1 });
 

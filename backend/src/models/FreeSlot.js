@@ -43,12 +43,12 @@ const freeSlotSchema = new Schema(
             },
         },
     },
-    // Must match mongo-schema.js, which validates the `freeSlots` collection.
-    // Mongoose's default would be the lowercased `freeslots`.
+
+
     { versionKey: false, collection: 'freeSlots' },
 );
 
-// Mirrors the database validator: startMin must be strictly before endMin.
+
 freeSlotSchema.pre('validate', function enforceTimeOrdering() {
     if (
         Number.isInteger(this.startMin)

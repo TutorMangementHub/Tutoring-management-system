@@ -1,6 +1,6 @@
 const { User } = require('../models');
 
-/** Data access for the `users` collection. */
+
 
 function findById(id, { includePassword = false } = {}) {
     const query = User.findById(id);
@@ -26,7 +26,7 @@ function findAll(filter = {}, { sort = { fullName: 1 } } = {}) {
     return User.find(filter).sort(sort).lean();
 }
 
-/** Detach a student from their group, returning the updated document. */
+
 function clearGroupById(id) {
     return User.findOneAndUpdate(
         { _id: id, role: 'STUDENT' },

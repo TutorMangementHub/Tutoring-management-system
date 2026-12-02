@@ -1,6 +1,5 @@
 const { cookieName, cookieSecure } = require('../../config/env');
 const authService = require('../../services/auth.service');
-const { loginSchema } = require('../../schemas/user.schema');
 const { signAccessToken } = require('../../utils/jwt');
 
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -32,21 +31,13 @@ function loginPage(_request, response) {
 }
 
 async function login(request, response) {
-    const result = loginSchema.safeParse(request.body);
-    if (!result.success) {
-        renderAuthError(response, 'auth/login', request.body, {
-            status: 400,
-            message: result.error.issues[0]?.message || 'Validation failed',
-        });
-        return;
-    }
+    const body = request.validated.body;
 
     try {
-        const user = await authService.login(result.data);
+        const user = await authService.login(body);
 
-        // The server-rendered login is for the teacher panel only.
         if (user.role !== 'TEACHER') {
-            renderAuthError(response, 'auth/login', request.body, {
+            renderAuthError(response, 'auth/login', body, {
                 status: 403,
                 message: 'This login is for teacher accounts only.',
             });
@@ -56,7 +47,7 @@ async function login(request, response) {
         setWebCookie(response, user);
         response.redirect('/groups');
     } catch (error) {
-        renderAuthError(response, 'auth/login', request.body, error);
+        renderAuthError(response, 'auth/login', body, error);
     }
 }
 

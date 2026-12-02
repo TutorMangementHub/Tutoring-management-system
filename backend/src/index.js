@@ -4,7 +4,7 @@ const createApp = require('./app');
 
 const app = createApp();
 
-/** Keeps the historical `createServer()` entry point used by the tests. */
+
 function createServer() {
     return http.createServer(app);
 }

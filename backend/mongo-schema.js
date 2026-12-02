@@ -1,18 +1,18 @@
-// ============================================================
-// MongoDB schema (mongosh)
-// Run:  mongosh "<MONGODB_URI>" mongo-schema.js
-//
-// Each collection is created with a native $jsonSchema validator plus
-// validationLevel/validationAction, then its indexes are created.
-//
-// Run this on a fresh database. If the collections already exist, either
-// drop them first (`db.<name>.drop()`) or use `npm run db:schema`, which
-// applies the same validators with `collMod`.
-// ============================================================
+
+
+
+
+
+
+
+
+
+
+
 
 const WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
-// ---------------- grades ----------------
+
 db.createCollection("grades", {
   validator: {
     $jsonSchema: {
@@ -32,7 +32,7 @@ db.createCollection("grades", {
 });
 db.grades.createIndex({ level: 1 }, { unique: true });
 
-// ---------------- groups ----------------
+
 db.createCollection("groups", {
   validator: {
     $jsonSchema: {
@@ -79,7 +79,7 @@ db.createCollection("groups", {
 db.groups.createIndex({ gradeId: 1, number: 1 }, { unique: true });
 db.groups.createIndex({ name: 1 });
 
-// ---------------- users ----------------
+
 db.createCollection("users", {
   validator: {
     $jsonSchema: {
@@ -131,7 +131,7 @@ db.users.createIndex({ email: 1 }, { unique: true });
 db.users.createIndex({ groupId: 1 });
 db.users.createIndex({ role: 1 }, { unique: true, partialFilterExpression: { role: "TEACHER" } });
 
-// ---------------- freeSlots ----------------
+
 db.createCollection("freeSlots", {
   validator: {
     $and: [
@@ -163,7 +163,7 @@ db.createCollection("freeSlots", {
           }
         }
       },
-      // startMin < endMin, enforced by MongoDB itself
+
       { $expr: { $lt: ["$startMin", "$endMin"] } }
     ]
   },
@@ -173,7 +173,7 @@ db.createCollection("freeSlots", {
 db.freeSlots.createIndex({ groupId: 1, dayOfWeek: 1 });
 db.freeSlots.createIndex({ groupId: 1, dayOfWeek: 1, startMin: 1, endMin: 1 }, { unique: true });
 
-// ---------------- sessions ----------------
+
 db.createCollection("sessions", {
   validator: {
     $and: [
@@ -221,7 +221,7 @@ db.createCollection("sessions", {
           }
         }
       },
-      // startMin < endMin, enforced by MongoDB itself
+
       { $expr: { $lt: ["$startMin", "$endMin"] } }
     ]
   },
@@ -231,7 +231,7 @@ db.createCollection("sessions", {
 db.sessions.createIndex({ groupIds: 1, sessionDate: 1 });
 db.sessions.createIndex({ sessionDate: 1, startMin: 1 });
 
-// ---------------- notifications ----------------
+
 db.createCollection("notifications", {
   validator: {
     $jsonSchema: {

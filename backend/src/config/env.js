@@ -1,6 +1,6 @@
 const path = require('node:path');
 
-/** Loads backend/.env when present (Node 20.12+ built-in loader). */
+
 try {
     process.loadEnvFile(path.resolve(__dirname, '../../.env'));
 } catch (error) {

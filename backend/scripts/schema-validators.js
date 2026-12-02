@@ -1,9 +1,9 @@
 const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
-/**
- * Same collection validators as `mongo-schema.js`, expressed as plain objects
- * so the Node runner can apply them without `mongosh`.
- */
+
+
+
+
 module.exports = {
     grades: {
         validator: {

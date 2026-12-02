@@ -4,7 +4,7 @@ const { mongodbUri } = require('../config/env');
 
 mongoose.set('strictQuery', true);
 
-/** Connects once and reuses the connection. */
+
 async function connect(uri = mongodbUri) {
     if (!uri) {
         throw new Error('MONGODB_URI is required to connect to MongoDB');
@@ -30,7 +30,7 @@ function isConnected() {
     return mongoose.connection.readyState === 1;
 }
 
-/** Readiness probe used by GET /health/ready. */
+
 async function ping() {
     if (!mongoose.connection.db) {
         throw new Error('MongoDB connection is not established');

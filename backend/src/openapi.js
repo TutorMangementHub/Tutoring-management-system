@@ -1,7 +1,7 @@
-/**
- * OpenAPI 3.0 description for the API surface that is currently implemented.
- * Keeping this as JavaScript avoids adding a runtime Swagger dependency.
- */
+
+
+
+
 const openapi = {
     openapi: '3.0.3',
     info: {

@@ -60,14 +60,14 @@ async function getGroupOrThrow(groupId) {
     return group;
 }
 
-/** Students currently enrolled in the given group. */
+
 async function listStudents(groupId) {
     const group = await getGroupOrThrow(groupId);
     const students = await userRepository.findAll({ groupId: group._id, role: 'STUDENT' });
     return { group, students };
 }
 
-/** Remove a student who joined a group by mistake and keep the roster count in sync. */
+
 async function removeStudent(groupId, studentId) {
     const group = await getGroupOrThrow(groupId);
 
@@ -88,7 +88,7 @@ async function removeStudent(groupId, studentId) {
     return { group: await groupRepository.findById(group._id), student: removed };
 }
 
-/** Delete a group that is not used by any student. */
+
 async function deleteGroup(groupId) {
     const group = await getGroupOrThrow(groupId);
 

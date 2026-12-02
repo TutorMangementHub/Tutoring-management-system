@@ -1,6 +1,6 @@
 const { Schema, model } = require('mongoose');
 
-/** Drops the time component so a session is keyed by calendar day only. */
+
 function toMidnightUTC(value) {
     if (value === null || value === undefined) {
         return value;
@@ -8,7 +8,7 @@ function toMidnightUTC(value) {
 
     const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
     if (Number.isNaN(date.getTime())) {
-        // Let Mongoose report the CastError for the invalid date.
+
         return value;
     }
 
@@ -66,7 +66,7 @@ const sessionSchema = new Schema(
     { timestamps: true },
 );
 
-// Mirrors the database validator: startMin must be strictly before endMin.
+
 sessionSchema.pre('validate', function enforceTimeOrdering() {
     if (
         Number.isInteger(this.startMin)
