@@ -77,17 +77,10 @@ test('filters groups by grade', () => {
         { _id: 'g2', gradeId: { _id: 'grade2' } },
     ];
 
-    const results = filterGroups(groupsWithGrades, 'grade1', '');
+    const results = filterGroups(groupsWithGrades, 'grade1');
 
     assert.equal(results.length, 1);
     assert.equal(results[0]._id, 'g1');
-});
-
-test('filters groups by group', () => {
-    const results = filterGroups(groups, '', 'g2');
-
-    assert.equal(results.length, 1);
-    assert.equal(results[0]._id, 'g2');
 });
 
 test('GET /recommendations sends anonymous visitors to login', async () => {

@@ -20,48 +20,84 @@ const {
 const { hashPassword } = require('../src/utils/password');
 const { toMinutes } = require('../src/schemas/freeSlot.schema');
 
-// grades to create
 const GRADE_LEVELS = ['7eme', '8eme', '9eme', '1Sec', '2Sec', '3Sec', '4Sec'];
 
-// 10 groups, each one has students
 const GROUP_DATA = [
     { grade: '7eme', name: '7eme-G1', students: 6 },
-    { grade: '7eme', name: '7eme-G2', students: 4 },
+    { grade: '7eme', name: '7eme-G2', students: 5 },
+    { grade: '7eme', name: '7eme-G3', students: 3 },
     { grade: '8eme', name: '8eme-G1', students: 5 },
-    { grade: '8eme', name: '8eme-G2', students: 3 },
-    { grade: '9eme', name: '9eme-G1', students: 5 },
+    { grade: '8eme', name: '8eme-G2', students: 4 },
+    { grade: '8eme', name: '8eme-G3', students: 3 },
+    { grade: '9eme', name: '9eme-G1', students: 6 },
     { grade: '9eme', name: '9eme-G2', students: 4 },
-    { grade: '1Sec', name: '1Sec-G1', students: 6 },
-    { grade: '2Sec', name: '2Sec-G1', students: 4 },
-    { grade: '3Sec', name: '3Sec-G1', students: 3 },
-    { grade: '4Sec', name: '4Sec-G1', students: 5 },
+    { grade: '9eme', name: '9eme-G3', students: 3 },
+    { grade: '1Sec', name: '1Sec-G1', students: 7 },
+    { grade: '1Sec', name: '1Sec-G2', students: 5 },
+    { grade: '1Sec', name: '1Sec-G3', students: 4 },
+    { grade: '2Sec', name: '2Sec-G1', students: 5 },
+    { grade: '2Sec', name: '2Sec-G2', students: 4 },
+    { grade: '2Sec', name: '2Sec-G3', students: 3 },
+    { grade: '3Sec', name: '3Sec-G1', students: 4 },
+    { grade: '3Sec', name: '3Sec-G2', students: 3 },
+    { grade: '3Sec', name: '3Sec-G3', students: 2 },
+    { grade: '4Sec', name: '4Sec-G1', students: 6 },
+    { grade: '4Sec', name: '4Sec-G2', students: 5 },
+    { grade: '4Sec', name: '4Sec-G3', students: 3 },
 ];
 
 const STUDENT_PASSWORD = 'student123';
 
-// free time for the demo groups
 const FREE_SLOTS = [
-    { group: '7eme-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
-    { group: '7eme-G1', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '16:00' },
-    { group: '7eme-G2', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
-    { group: '7eme-G2', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '16:00' },
+    { group: '7eme-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
     { group: '8eme-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
-    { group: '8eme-G1', dayOfWeek: 'THURSDAY', start: '10:00', end: '12:00' },
-    { group: '8eme-G2', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
-    { group: '8eme-G2', dayOfWeek: 'THURSDAY', start: '10:00', end: '12:00' },
-    { group: '9eme-G1', dayOfWeek: 'MONDAY', start: '16:00', end: '17:00' },
-    { group: '9eme-G1', dayOfWeek: 'THURSDAY', start: '09:00', end: '11:00' },
-    { group: '9eme-G2', dayOfWeek: 'MONDAY', start: '16:00', end: '17:00' },
-    { group: '9eme-G2', dayOfWeek: 'THURSDAY', start: '09:00', end: '11:00' },
-    { group: '1Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
-    { group: '1Sec-G1', dayOfWeek: 'FRIDAY', start: '08:00', end: '12:00' },
+    { group: '9eme-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
+    { group: '1Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
     { group: '2Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
-    { group: '2Sec-G1', dayOfWeek: 'TUESDAY', start: '13:00', end: '15:00' },
-    { group: '3Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
-    { group: '4Sec-G1', dayOfWeek: 'MONDAY', start: '15:00', end: '17:00' },
+    { group: '3Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
+    { group: '4Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
+
+    { group: '7eme-G2', dayOfWeek: 'MONDAY', start: '10:00', end: '11:00' },
+    { group: '8eme-G2', dayOfWeek: 'MONDAY', start: '10:00', end: '11:00' },
+    { group: '9eme-G2', dayOfWeek: 'MONDAY', start: '10:00', end: '11:00' },
+    { group: '1Sec-G2', dayOfWeek: 'MONDAY', start: '10:00', end: '11:00' },
+    { group: '2Sec-G2', dayOfWeek: 'MONDAY', start: '10:00', end: '11:00' },
+    { group: '3Sec-G2', dayOfWeek: 'MONDAY', start: '10:00', end: '11:00' },
+    { group: '4Sec-G2', dayOfWeek: 'MONDAY', start: '10:00', end: '11:00' },
+
+    { group: '7eme-G3', dayOfWeek: 'TUESDAY', start: '09:00', end: '10:00' },
+    { group: '8eme-G3', dayOfWeek: 'TUESDAY', start: '09:00', end: '10:00' },
+    { group: '9eme-G3', dayOfWeek: 'TUESDAY', start: '09:00', end: '10:00' },
+    { group: '1Sec-G3', dayOfWeek: 'TUESDAY', start: '09:00', end: '10:00' },
+    { group: '2Sec-G3', dayOfWeek: 'TUESDAY', start: '09:00', end: '10:00' },
+    { group: '3Sec-G3', dayOfWeek: 'TUESDAY', start: '09:00', end: '10:00' },
+    { group: '4Sec-G3', dayOfWeek: 'TUESDAY', start: '09:00', end: '10:00' },
+
+    { group: '7eme-G1', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+    { group: '7eme-G2', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+    { group: '8eme-G1', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+    { group: '8eme-G2', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+    { group: '9eme-G1', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+    { group: '9eme-G3', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+    { group: '1Sec-G1', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+    { group: '1Sec-G3', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '15:00' },
+
+    { group: '9eme-G2', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+    { group: '1Sec-G2', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+    { group: '2Sec-G1', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+    { group: '2Sec-G2', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+    { group: '2Sec-G3', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+    { group: '3Sec-G1', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+    { group: '3Sec-G3', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+    { group: '4Sec-G1', dayOfWeek: 'THURSDAY', start: '10:00', end: '11:00' },
+
+    { group: '7eme-G3', dayOfWeek: 'SATURDAY', start: '09:00', end: '10:00' },
+    { group: '8eme-G3', dayOfWeek: 'SATURDAY', start: '09:00', end: '10:00' },
+    { group: '3Sec-G2', dayOfWeek: 'SATURDAY', start: '09:00', end: '10:00' },
+    { group: '4Sec-G2', dayOfWeek: 'SATURDAY', start: '09:00', end: '10:00' },
+    { group: '4Sec-G3', dayOfWeek: 'SATURDAY', start: '09:00', end: '10:00' },
 ];
 
-// delete old data but keep the teacher
 async function clearData() {
     await Notification.deleteMany({});
     await Session.deleteMany({});

@@ -4,7 +4,6 @@ function findByGroup(groupId) {
     return FreeSlot.find({ groupId }).sort({ dayOfWeek: 1, startMin: 1 }).lean();
 }
 
-// all free slots, used by the recommendation page
 function findAll() {
     return FreeSlot.find({}).sort({ dayOfWeek: 1, startMin: 1 }).lean();
 }

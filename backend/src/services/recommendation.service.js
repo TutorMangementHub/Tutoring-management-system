@@ -7,13 +7,10 @@ const {
     MAX_SLOT_MINUTES,
 } = require('../schemas/freeSlot.schema');
 
-// a normal session is one hour
 const SESSION_MINUTES = 60;
-// try a new start time every 30 minutes
 const STEP_MINUTES = 30;
 const MAX_RESULTS = 3;
 
-// build the display data for one time block
 function buildSuggestion(day, start, groups) {
     let studentCount = 0;
     const groupNames = [];
@@ -35,13 +32,11 @@ function buildSuggestion(day, start, groups) {
     };
 }
 
-// get the groups that are free for the whole time block
 function findAvailableGroups(slots, groups, day, start) {
     const end = start + SESSION_MINUTES;
     const availableGroups = [];
 
     for (const group of groups) {
-        // empty groups can't fill a session
         if (!group.studentCount) {
             continue;
         }
@@ -68,14 +63,12 @@ function findAvailableGroups(slots, groups, day, start) {
     return availableGroups;
 }
 
-// check if two times clash on the same day
 function overlaps(first, second) {
     return first.day === second.day
         && first.startMin < second.endMin
         && second.startMin < first.endMin;
 }
 
-// make the top 3 times with the most students
 function buildSuggestions(slots, groups) {
     const candidates = [];
 
@@ -94,7 +87,6 @@ function buildSuggestions(slots, groups) {
         }
     }
 
-    // most students first, then earlier day and time
     candidates.sort((first, second) => {
         if (second.studentCount !== first.studentCount) {
             return second.studentCount - first.studentCount;
@@ -110,7 +102,6 @@ function buildSuggestions(slots, groups) {
 
     const results = [];
     for (const candidate of candidates) {
-        // skip a time that clashes with a time we already picked
         const hasOverlap = results.some((picked) => overlaps(picked, candidate));
         if (hasOverlap) {
             continue;
@@ -125,32 +116,24 @@ function buildSuggestions(slots, groups) {
     return results;
 }
 
-// keep only the groups the teacher picked
-function filterGroups(groups, gradeId, groupId) {
-    let result = groups;
-
-    if (gradeId) {
-        result = result.filter((group) => {
-            const id = group.gradeId?._id || group.gradeId;
-            return String(id) === String(gradeId);
-        });
+function filterGroups(groups, gradeId) {
+    if (!gradeId) {
+        return groups;
     }
 
-    if (groupId) {
-        result = result.filter((group) => String(group._id) === String(groupId));
-    }
-
-    return result;
+    return groups.filter((group) => {
+        const id = group.gradeId?._id || group.gradeId;
+        return String(id) === String(gradeId);
+    });
 }
 
-// load the data and return the best times
-async function getRecommendations({ gradeId = '', groupId = '' } = {}) {
+async function getRecommendations({ gradeId = '' } = {}) {
     const [slots, groups] = await Promise.all([
         freeSlotRepository.findAll(),
         groupRepository.findAll({ isActive: true }),
     ]);
 
-    const filteredGroups = filterGroups(groups, gradeId, groupId);
+    const filteredGroups = filterGroups(groups, gradeId);
     const groupIds = new Set(filteredGroups.map((group) => String(group._id)));
     const filteredSlots = slots.filter((slot) => groupIds.has(String(slot.groupId)));
 

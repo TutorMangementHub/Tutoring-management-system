@@ -138,7 +138,6 @@ body { margin: 0; background: #0b0b0b; }
     .slot-field, .slot-form .primary-button { width: 100%; }
 }
 
-/* Recommended session times */
 .page-heading-actions { display: flex; align-items: center; gap: 10px; }
 .recommendation-filters select { min-width: 190px; }
 .recommendation-list { display: grid; gap: 14px; }
