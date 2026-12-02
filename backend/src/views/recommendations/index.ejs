@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> · Tutor Hub</title>
+    <link rel="stylesheet" href="/css/groups.css">
+</head>
+<body class="workspace-body">
+    <div class="workspace-shell">
+        <%- include('../partials/teacher-sidebar', { active: 'recommendations', teacher }) %>
+        <main class="workspace-main">
+            <div class="workspace-content">
+                <header class="page-heading page-heading-row">
+                    <div>
+                        <h1>Best session times</h1>
+                        <p>Times when the most students are free, based on each group's free time.</p>
+                    </div>
+                    <a class="secondary-button" href="/groups">Back to groups</a>
+                </header>
+
+                <% if (recommendations.length === 0) { %>
+                    <section class="empty-card">
+                        <h2>No suggestions yet</h2>
+                        <p>Set free time for a group with students, then come back here.</p>
+                        <a class="primary-button" href="/groups">Go to groups</a>
+                    </section>
+                <% } else { %>
+                    <section class="recommendation-list" aria-label="Recommended session times">
+                        <% recommendations.forEach((item, index) => { %>
+                            <article class="recommendation-card">
+                                <span class="recommendation-rank"><%= index + 1 %></span>
+                                <div class="recommendation-info">
+                                    <h2><%= item.dayLabel %> · <%= item.startLabel %> - <%= item.endLabel %></h2>
+                                    <p class="recommendation-count">
+                                        <%= item.studentCount %> student<%= item.studentCount === 1 ? '' : 's' %> available
+                                    </p>
+                                    <p class="recommendation-groups">Groups: <%= item.groupNames.join(', ') %></p>
+                                </div>
+                            </article>
+                        <% }) %>
+                    </section>
+                <% } %>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
