@@ -12,7 +12,8 @@
     "test": "node --test",
     "seed": "node scripts/seed.js",
     "db:seed": "node scripts/seed.js",
-    "db:schema": "node scripts/apply-mongo-schema.js"
+    "db:schema": "node scripts/apply-mongo-schema.js",
+    "db:reset-demo": "node scripts/reset-demo-data.js --yes"
   },
   "main": "src/server.js",
   "dependencies": {
