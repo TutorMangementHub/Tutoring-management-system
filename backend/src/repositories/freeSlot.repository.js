@@ -4,6 +4,10 @@ function findByGroup(groupId) {
     return FreeSlot.find({ groupId }).sort({ dayOfWeek: 1, startMin: 1 }).lean();
 }
 
+function findAll() {
+    return FreeSlot.find({}).sort({ dayOfWeek: 1, startMin: 1 }).lean();
+}
+
 function findById(slotId) {
     return FreeSlot.findById(slotId).lean();
 }
@@ -23,6 +27,7 @@ function removeAllForGroup(groupId) {
 
 module.exports = {
     findByGroup,
+    findAll,
     findById,
     create,
     removeOne,

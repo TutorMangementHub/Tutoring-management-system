@@ -15,6 +15,7 @@ const openapi = require('./openapi');
 const webAuthRoutes = require('./routes/web/auth.routes');
 const webGroupRoutes = require('./routes/web/group.routes');
 const webFreeSlotRoutes = require('./routes/web/freeSlot.routes');
+const webRecommendationRoutes = require('./routes/web/recommendation.routes');
 
 const SERVICE_NAME = 'tutoring-management-api';
 
@@ -89,6 +90,7 @@ function createApp() {
     app.use('/', webAuthRoutes);
     app.use('/', webGroupRoutes);
     app.use('/', webFreeSlotRoutes);
+    app.use('/', webRecommendationRoutes);
 
     app.get('/health/ready', async (_request, response) => {
         await db.ping();

@@ -59,4 +59,6 @@ module.exports = {
     createFreeSlotSchema,
     toMinutes,
     formatMinutes,
+    MIN_SLOT_MINUTES,
+    MAX_SLOT_MINUTES,
 };
