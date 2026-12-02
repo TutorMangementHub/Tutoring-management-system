@@ -29,6 +29,7 @@ function buildSuggestion(day, start, groups) {
         endLabel: formatMinutes(start + SESSION_MINUTES),
         studentCount,
         groupNames,
+        groupIds: groups.map((group) => group._id),
     };
 }
 

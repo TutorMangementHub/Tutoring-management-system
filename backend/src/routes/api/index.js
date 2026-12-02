@@ -7,7 +7,7 @@ const userRoutes = require('./user.routes');
 const sessionRoutes = require('./session.routes');
 const notificationRoutes = require('./notification.routes');
 
-/** API composition root: all routes here return JSON. */
+
 const apiRouter = Router();
 
 apiRouter.use('/auth', authRoutes);

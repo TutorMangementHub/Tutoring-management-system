@@ -4,7 +4,6 @@ const groupRepository = require('../repositories/group.repository');
 const gradeRepository = require('../repositories/grade.repository');
 const {
     DAYS,
-    createFreeSlotSchema,
     toMinutes,
     formatMinutes,
 } = require('../schemas/freeSlot.schema');
@@ -73,14 +72,7 @@ async function listForGroup(groupId) {
 }
 
 async function addSlot(groupId, data) {
-    const parsed = createFreeSlotSchema.safeParse(data);
-    if (!parsed.success) {
-        throw HttpError.badRequest(
-            parsed.error.issues[0]?.message || 'Please check the slot details and try again.',
-        );
-    }
-
-    const { dayOfWeek, start, end } = parsed.data;
+    const { dayOfWeek, start, end } = data;
     const startMin = toMinutes(start);
     const endMin = toMinutes(end);
 

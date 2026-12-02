@@ -16,7 +16,7 @@ function create(data) {
     return FreeSlot.create(data);
 }
 
-/** Scoped by both ids so a slot can never be removed through another group. */
+
 function removeOne(groupId, slotId) {
     return FreeSlot.findOneAndDelete({ _id: slotId, groupId }).lean();
 }

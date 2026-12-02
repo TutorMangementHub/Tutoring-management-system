@@ -44,7 +44,7 @@ const userSchema = new Schema(
 userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ groupId: 1 });
 
-// Only one TEACHER may exist in the whole database.
+
 userSchema.index(
     { role: 1 },
     {
@@ -55,7 +55,7 @@ userSchema.index(
 );
 
 userSchema.pre('validate', function enforceSingleTeacherGroup() {
-    // groupId is meaningful for STUDENT records only.
+
     if (this.role === 'TEACHER' && this.groupId !== null && this.groupId !== undefined) {
         this.invalidate('groupId', 'A TEACHER cannot belong to a group');
     }

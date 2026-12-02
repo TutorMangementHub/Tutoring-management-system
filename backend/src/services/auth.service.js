@@ -4,7 +4,7 @@ const userRepository = require('../repositories/user.repository');
 const groupRepository = require('../repositories/group.repository');
 const groupService = require('./group.service');
 
-/** Creates a STUDENT account. TEACHER accounts are provisioned by an admin. */
+
 async function register({ fullName, email, password, gradeId, groupId }) {
     const existing = await userRepository.findByEmail(email);
     if (existing) {

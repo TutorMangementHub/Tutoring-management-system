@@ -1,4 +1,4 @@
-/** Error carrying an HTTP status and a stable machine-readable code. */
+
 class HttpError extends Error {
     constructor(status, message, code = undefined, details = undefined) {
         super(message);

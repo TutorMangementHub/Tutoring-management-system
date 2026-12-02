@@ -1,4 +1,3 @@
-const { createGroupSchema } = require('../../schemas/group.schema');
 const groupService = require('../../services/group.service');
 const authService = require('../../services/auth.service');
 const gradeService = require('../../services/grade.service');
@@ -96,28 +95,14 @@ async function createPage(request, response) {
 }
 
 async function create(request, response) {
-    const result = createGroupSchema.safeParse({
-        gradeId: request.body.gradeId,
-        number: request.body.number === '' ? undefined : Number(request.body.number),
-        name: request.body.name,
-    });
-
-    if (!result.success) {
-        await renderCreatePage(response, {
-            values: request.body,
-            error: result.error.issues[0]?.message || 'Please check the form and try again.',
-            user: request.user,
-            status: 400,
-        });
-        return;
-    }
+    const body = request.validated.body;
 
     try {
-        await groupService.createGroup(result.data);
+        await groupService.createGroup(body);
         response.redirect('/groups/new?created=1');
     } catch (error) {
         await renderCreatePage(response, {
-            values: request.body,
+            values: body,
             error: error.message || 'The group could not be created.',
             user: request.user,
             status: error.status || 400,

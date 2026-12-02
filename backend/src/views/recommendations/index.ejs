@@ -19,6 +19,13 @@
                     <a class="secondary-button" href="/groups">Back to groups</a>
                 </header>
 
+                <% if (scheduled) { %>
+                    <div class="page-success" role="status">Session scheduled successfully.</div>
+                <% } %>
+                <% if (error) { %>
+                    <div class="page-alert" role="alert"><%= error %></div>
+                <% } %>
+
                 <form class="group-filters recommendation-filters" method="get" action="/recommendations">
                     <select name="gradeId" aria-label="Filter by grade">
                         <% grades.forEach((grade) => { %>
@@ -45,6 +52,23 @@
                                         <%= item.studentCount %> student<%= item.studentCount === 1 ? '' : 's' %> available
                                     </p>
                                     <p class="recommendation-groups">Groups: <%= item.groupNames.join(', ') %></p>
+                                    <form
+                                        method="post"
+                                        action="/recommendations/<%= filters.gradeId %>/<%= item.day %>/<%= item.startMin %>/schedule"
+                                        class="schedule-session-form"
+                                    >
+                                        <label for="session-date-<%= index %>">Session date</label>
+                                        <input
+                                            id="session-date-<%= index %>"
+                                            type="date"
+                                            name="sessionDate"
+                                            min="<%= today %>"
+                                            required
+                                        >
+                                        <button class="primary-button" type="submit" disabled>
+                                            Schedule session here
+                                        </button>
+                                    </form>
                                 </div>
                             </article>
                         <% }) %>
@@ -53,5 +77,19 @@
             </div>
         </main>
     </div>
+    <script>
+        document.querySelectorAll('.schedule-session-form').forEach((form) => {
+            const dateInput = form.querySelector('input[type="date"]');
+            const button = form.querySelector('button[type="submit"]');
+
+            const updateButton = () => {
+                button.disabled = !dateInput.value;
+            };
+
+            dateInput.addEventListener('change', updateButton);
+            dateInput.addEventListener('input', updateButton);
+            updateButton();
+        });
+    </script>
 </body>
 </html>

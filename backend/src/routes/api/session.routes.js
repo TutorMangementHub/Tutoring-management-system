@@ -7,7 +7,7 @@ const { calendarQuerySchema, upcomingQuerySchema } = require('../../schemas/sess
 
 const router = Router();
 
-// Both routes are for students only.
+
 router.get(
     '/mine',
     authenticateApi,

@@ -8,7 +8,7 @@ const notificationSchema = new Schema(
             required: [true, 'recipientId is required'],
         },
         sessionId: {
-            // Nullable on purpose: notifications outlive deleted sessions.
+
             type: Schema.Types.ObjectId,
             ref: 'Session',
             default: null,

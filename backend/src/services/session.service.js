@@ -2,10 +2,21 @@ const HttpError = require('../utils/http-error');
 const Session = require('../models/Session');
 const sessionRepository = require('../repositories/session.repository');
 const userRepository = require('../repositories/user.repository');
+const recommendationService = require('./recommendation.service');
+const { centerTimezone } = require('../config/env');
 
 const DEFAULT_LIMIT = 5;
+const WEEKDAY_BY_INDEX = [
+    'SUNDAY',
+    'MONDAY',
+    'TUESDAY',
+    'WEDNESDAY',
+    'THURSDAY',
+    'FRIDAY',
+    'SATURDAY',
+];
 
-/** The group always comes from the logged-in user, never from the request. */
+
 async function resolveStudentGroup(userId) {
     const user = await userRepository.findById(userId);
     if (!user) {
@@ -17,7 +28,7 @@ async function resolveStudentGroup(userId) {
     return user.groupId;
 }
 
-/** Turns "YYYY-MM-DD" into midnight UTC, or throws 400 for impossible dates. */
+
 function parseDay(value) {
     const date = Session.toMidnightUTC(value);
     if (!(date instanceof Date)) {
@@ -26,7 +37,7 @@ function parseDay(value) {
     return date;
 }
 
-/** Shape sent to the client: ready to display. */
+
 function toDisplay(session) {
     return {
         id: session._id,
@@ -63,4 +74,45 @@ async function getStudentUpcoming(userId, { limit = DEFAULT_LIMIT } = {}) {
     return sessions.map(toDisplay);
 }
 
-module.exports = { getStudentCalendar, getStudentUpcoming };
+async function createFromRecommendation({ gradeId, day, startMin, sessionDate }) {
+    const recommendations = await recommendationService.getRecommendations({ gradeId });
+    const match = recommendations.find(
+        (item) => item.day === day && item.startMin === startMin,
+    );
+
+    if (!match) {
+        throw HttpError.badRequest('This time is no longer available.');
+    }
+
+    const date = parseDay(sessionDate);
+
+    if (WEEKDAY_BY_INDEX[date.getUTCDay()] !== day) {
+        throw HttpError.badRequest(`Choose a date that falls on ${day}.`);
+    }
+
+    const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: centerTimezone }).format(new Date());
+    if (sessionDate < todayKey) {
+        throw HttpError.badRequest('Choose a future session date.');
+    }
+
+    const overlapping = await sessionRepository.findOverlapping({
+        groupIds: match.groupIds,
+        sessionDate: date,
+        startMin: match.startMin,
+        endMin: match.endMin,
+    });
+
+    if (overlapping) {
+        throw HttpError.conflict('One of these groups already has a session at that time.');
+    }
+
+    return sessionRepository.create({
+        title: `${match.groupNames.join(' + ')} session`,
+        groupIds: match.groupIds,
+        sessionDate: date,
+        startMin: match.startMin,
+        endMin: match.endMin,
+    });
+}
+
+module.exports = { getStudentCalendar, getStudentUpcoming, createFromRecommendation };

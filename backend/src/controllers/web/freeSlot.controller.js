@@ -1,4 +1,4 @@
-const { createFreeSlotSchema, DAYS, formatMinutes } = require('../../schemas/freeSlot.schema');
+const { DAYS, formatMinutes } = require('../../schemas/freeSlot.schema');
 const freeSlotService = require('../../services/freeSlot.service');
 const authService = require('../../services/auth.service');
 
@@ -42,30 +42,15 @@ async function slotsPage(request, response) {
 
 async function create(request, response) {
     const { groupId } = request.params;
+    const body = request.validated.body;
     const values = {
-        dayOfWeek: request.body.dayOfWeek || '',
-        start: request.body.start || EMPTY_VALUES.start,
-        end: request.body.end || EMPTY_VALUES.end,
+        dayOfWeek: body.dayOfWeek || '',
+        start: body.start || EMPTY_VALUES.start,
+        end: body.end || EMPTY_VALUES.end,
     };
-    const parsed = createFreeSlotSchema.safeParse({
-        dayOfWeek: request.body.dayOfWeek,
-        start: request.body.start,
-        end: request.body.end,
-    });
-
-    if (!parsed.success) {
-        await renderOrRedirect(response, {
-            groupId,
-            user: request.user,
-            status: 400,
-            error: parsed.error.issues[0]?.message || 'Please check the form and try again.',
-            values,
-        });
-        return;
-    }
 
     try {
-        await freeSlotService.addSlot(groupId, parsed.data);
+        await freeSlotService.addSlot(groupId, body);
         response.redirect(`/groups/${groupId}/slots`);
     } catch (error) {
         await renderOrRedirect(response, {

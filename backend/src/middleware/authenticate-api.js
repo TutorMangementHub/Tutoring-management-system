@@ -1,7 +1,7 @@
 const HttpError = require('../utils/http-error');
 const { verifyAccessToken } = require('../utils/jwt');
 
-/** API authentication accepts Bearer tokens only. */
+
 function authenticateApi(request, _response, next) {
     const header = request.get('authorization');
 

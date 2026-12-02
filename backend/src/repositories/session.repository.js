@@ -1,6 +1,6 @@
 const { Session } = require('../models');
 
-/** Data access for the `sessions` collection. No business rules here. */
+
 
 function findForGroup(groupId, { from, to } = {}) {
     const filter = { groupIds: groupId };
@@ -23,4 +23,17 @@ function findUpcomingForGroup(groupId, { limit = 5, from = new Date() } = {}) {
         .lean();
 }
 
-module.exports = { findForGroup, findUpcomingForGroup };
+function create(data) {
+    return Session.create(data);
+}
+
+function findOverlapping({ groupIds, sessionDate, startMin, endMin }) {
+    return Session.findOne({
+        groupIds: { $in: groupIds },
+        sessionDate,
+        startMin: { $lt: endMin },
+        endMin: { $gt: startMin },
+    }).lean();
+}
+
+module.exports = { findForGroup, findUpcomingForGroup, create, findOverlapping };
