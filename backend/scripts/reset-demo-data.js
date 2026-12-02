@@ -18,6 +18,7 @@ const {
     Notification,
 } = require('../src/models');
 const { hashPassword } = require('../src/utils/password');
+const { toMinutes } = require('../src/schemas/freeSlot.schema');
 
 // grades to create
 const GRADE_LEVELS = ['7eme', '8eme', '9eme', '1Sec', '2Sec', '3Sec', '4Sec'];
@@ -37,6 +38,28 @@ const GROUP_DATA = [
 ];
 
 const STUDENT_PASSWORD = 'student123';
+
+// free time for the demo groups
+const FREE_SLOTS = [
+    { group: '7eme-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
+    { group: '7eme-G1', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '16:00' },
+    { group: '7eme-G2', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
+    { group: '7eme-G2', dayOfWeek: 'WEDNESDAY', start: '14:00', end: '16:00' },
+    { group: '8eme-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
+    { group: '8eme-G1', dayOfWeek: 'THURSDAY', start: '10:00', end: '12:00' },
+    { group: '8eme-G2', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
+    { group: '8eme-G2', dayOfWeek: 'THURSDAY', start: '10:00', end: '12:00' },
+    { group: '9eme-G1', dayOfWeek: 'MONDAY', start: '16:00', end: '17:00' },
+    { group: '9eme-G1', dayOfWeek: 'THURSDAY', start: '09:00', end: '11:00' },
+    { group: '9eme-G2', dayOfWeek: 'MONDAY', start: '16:00', end: '17:00' },
+    { group: '9eme-G2', dayOfWeek: 'THURSDAY', start: '09:00', end: '11:00' },
+    { group: '1Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
+    { group: '1Sec-G1', dayOfWeek: 'FRIDAY', start: '08:00', end: '12:00' },
+    { group: '2Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '09:00' },
+    { group: '2Sec-G1', dayOfWeek: 'TUESDAY', start: '13:00', end: '15:00' },
+    { group: '3Sec-G1', dayOfWeek: 'MONDAY', start: '08:00', end: '10:00' },
+    { group: '4Sec-G1', dayOfWeek: 'MONDAY', start: '15:00', end: '17:00' },
+];
 
 // delete old data but keep the teacher
 async function clearData() {
@@ -62,6 +85,7 @@ async function createGrades() {
 async function createGroupsAndStudents(grades) {
     const passwordHash = await hashPassword(STUDENT_PASSWORD);
     const numberPerGrade = new Map();
+    const groupIds = new Map();
     let studentNumber = 0;
 
     for (const item of GROUP_DATA) {
@@ -75,6 +99,8 @@ async function createGroupsAndStudents(grades) {
             isActive: true,
             studentCount: item.students,
         });
+
+        groupIds.set(item.name, group._id);
 
         for (let i = 0; i < item.students; i++) {
             studentNumber += 1;
@@ -90,7 +116,28 @@ async function createGroupsAndStudents(grades) {
         }
     }
 
-    return studentNumber;
+    return { studentCount: studentNumber, groupIds };
+}
+
+async function createFreeSlots(groupIds) {
+    let slotCount = 0;
+
+    for (const slot of FREE_SLOTS) {
+        const groupId = groupIds.get(slot.group);
+        if (!groupId) {
+            continue;
+        }
+
+        await FreeSlot.create({
+            groupId,
+            dayOfWeek: slot.dayOfWeek,
+            startMin: toMinutes(slot.start),
+            endMin: toMinutes(slot.end),
+        });
+        slotCount += 1;
+    }
+
+    return slotCount;
 }
 
 async function resetDemoData() {
@@ -101,12 +148,14 @@ async function resetDemoData() {
     await clearData();
 
     const grades = await createGrades();
-    const studentCount = await createGroupsAndStudents(grades);
+    const { studentCount, groupIds } = await createGroupsAndStudents(grades);
+    const slotCount = await createFreeSlots(groupIds);
 
     console.log('Demo data is ready');
     console.log(`Grades: ${grades.size}`);
     console.log(`Groups: ${GROUP_DATA.length}`);
     console.log(`Students: ${studentCount}`);
+    console.log(`Free time slots: ${slotCount}`);
     console.log(`Student login password: ${STUDENT_PASSWORD}`);
     console.log('The teacher account was not touched');
 }
