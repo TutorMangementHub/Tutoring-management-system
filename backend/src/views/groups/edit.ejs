@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> · Tutor Hub</title>
+    <link rel="stylesheet" href="/css/groups.css">
+</head>
+<body class="workspace-body">
+    <div class="workspace-shell">
+        <%- include('../partials/teacher-sidebar', { active: 'groups', teacher }) %>
+
+        <main class="workspace-main">
+            <div class="workspace-content">
+                <div class="page-heading">
+                    <a class="back-link" href="/groups">← Groups</a>
+                    <h1>Edit group</h1>
+                    <p>Update the group name or grade so class details stay accurate.</p>
+                </div>
+
+                <% if (error) { %>
+                    <div class="page-alert" role="alert"><%= error %></div>
+                <% } %>
+
+                <div class="create-layout create-layout-single">
+                    <section class="create-card" aria-labelledby="edit-group-title">
+                        <h2 id="edit-group-title"><%= group.name %></h2>
+                        <form method="post" action="/groups/<%= group._id %>/edit" class="group-form">
+                            <label for="name">Group name</label>
+                            <input id="name" name="name" type="text" value="<%= values.name %>" placeholder="Group name" maxlength="100" required>
+                            <p class="field-help">Maximum 100 characters.</p>
+
+                            <label for="gradeId">Grade level</label>
+                            <select id="gradeId" name="gradeId" required>
+                                <option value="">Select a grade</option>
+                                <% grades.forEach((grade) => { %>
+                                    <option value="<%= grade._id %>" <%= String(values.gradeId) === String(grade._id) ? 'selected' : '' %>><%= grade.level %></option>
+                                <% }) %>
+                            </select>
+
+                            <label for="number">Group number</label>
+                            <input id="number" name="number" type="number" min="1" step="1" value="<%= values.number %>" placeholder="e.g. 1" required>
+                            <p class="field-help">The number must be unique within the selected grade.</p>
+
+                            <div class="form-actions">
+                                <button class="primary-button" type="submit">Save changes</button>
+                                <a class="secondary-button" href="/groups">Cancel</a>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

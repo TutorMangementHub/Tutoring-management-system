@@ -7,4 +7,22 @@ const createGroupSchema = z.object({
     isActive: z.boolean().default(true),
 });
 
-module.exports = { createGroupSchema };
+const updateGroupSchema = z
+    .object({
+        name: z.string().trim().min(1).max(100).optional(),
+        gradeId: objectId.optional(),
+        number: z.coerce.number().int().min(1).optional(),
+    })
+    .refine(
+        (value) =>
+            value.name !== undefined ||
+            value.gradeId !== undefined ||
+            value.number !== undefined,
+        { message: 'Provide a name, grade, or number to update' },
+    );
+
+const groupParamsSchema = z.object({
+    id: objectId,
+});
+
+module.exports = { createGroupSchema, updateGroupSchema, groupParamsSchema };

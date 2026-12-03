@@ -26,6 +26,8 @@
                     <div class="page-alert"><%= error %></div>
                 <% } else if (deleted) { %>
                     <div class="page-success">The group was deleted.</div>
+                <% } else if (updated) { %>
+                    <div class="page-success">The group was updated.</div>
                 <% } %>
 
                 <form class="group-filters" method="get" action="/groups">
@@ -55,6 +57,7 @@
                                     <p><%= group.gradeId?.level || 'Grade' %> · <%= group.studentCount %> students</p>
                                 </div>
                                 <div class="group-actions">
+                                    <a class="secondary-button" href="/groups/<%= group._id %>/edit">Edit</a>
                                     <a class="secondary-button view-students-button" href="/groups/<%= group._id %>/students">View students</a>
                                     <a class="secondary-button" href="/groups/<%= group._id %>/slots">Set free time</a>
                                     <% if (group.studentCount === 0) { %>
