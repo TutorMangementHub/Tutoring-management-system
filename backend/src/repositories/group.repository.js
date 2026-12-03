@@ -21,6 +21,18 @@ function findById(id) {
     return Group.findById(id).lean();
 }
 
+function findByGradeAndNumber(gradeId, number, excludeId = null) {
+    const filter = { gradeId, number };
+    if (excludeId) filter._id = { $ne: excludeId };
+    return Group.findOne(filter).lean();
+}
+
+function updateById(id, data) {
+    return Group.findByIdAndUpdate(id, data, { new: true, runValidators: true })
+        .populate('gradeId', 'level')
+        .lean();
+}
+
 async function create(data) {
     const group = await Group.create(data);
     await group.populate('gradeId', 'level');
@@ -35,4 +47,13 @@ function deleteById(id) {
     return Group.findByIdAndDelete(id).lean();
 }
 
-module.exports = { findAll, findPage, findById, create, incrementStudentCount, deleteById };
+module.exports = {
+    findAll,
+    findPage,
+    findById,
+    findByGradeAndNumber,
+    create,
+    updateById,
+    incrementStudentCount,
+    deleteById,
+};

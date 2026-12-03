@@ -3,7 +3,7 @@ const authenticateWeb = require('../../middleware/authenticate-web');
 const { authorize } = require('../../middleware/auth');
 const validate = require('../../middleware/validate');
 const controller = require('../../controllers/web/group.controller');
-const { createGroupSchema } = require('../../schemas/group.schema');
+const { createGroupSchema, updateGroupSchema, groupParamsSchema } = require('../../schemas/group.schema');
 
 const router = Router();
 
@@ -15,6 +15,22 @@ router.post(
     authorize('TEACHER'),
     validate(createGroupSchema),
     controller.create,
+);
+
+router.get(
+    '/groups/:id/edit',
+    authenticateWeb,
+    authorize('TEACHER'),
+    validate(groupParamsSchema, 'params'),
+    controller.editPage,
+);
+router.post(
+    '/groups/:id/edit',
+    authenticateWeb,
+    authorize('TEACHER'),
+    validate(groupParamsSchema, 'params'),
+    validate(updateGroupSchema),
+    controller.update,
 );
 
 router.get('/groups/:id/students', authenticateWeb, authorize('TEACHER'), controller.studentsPage);

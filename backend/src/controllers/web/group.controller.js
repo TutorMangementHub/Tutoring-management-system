@@ -61,6 +61,7 @@ async function indexPage(request, response) {
         teacher,
         error: request.query.error || null,
         deleted: request.query.deleted === '1',
+        updated: request.query.updated === '1',
     });
 }
 
@@ -110,10 +111,67 @@ async function create(request, response) {
     }
 }
 
+async function renderEditPage(response, group, {
+    values = {},
+    error = null,
+    user,
+    status = 200,
+} = {}) {
+    response.status(status).render('groups/edit', {
+        title: `Edit ${group.name}`,
+        group,
+        grades: await gradeService.listGrades(),
+        values: {
+            name: values.name !== undefined ? values.name : group.name,
+            gradeId: values.gradeId !== undefined
+                ? values.gradeId
+                : String(group.gradeId?._id || group.gradeId),
+            number: values.number !== undefined ? values.number : group.number,
+        },
+        error,
+        user,
+        teacher: await teacherDetails(user),
+    });
+}
+
+async function editPage(request, response) {
+    try {
+        const group = await groupService.getGroup(request.params.id);
+        await renderEditPage(response, group, { user: request.user });
+    } catch {
+        response.redirect('/groups');
+    }
+}
+
+async function update(request, response) {
+    const body = request.validated.body;
+
+    try {
+        await groupService.updateGroup(request.params.id, body);
+        response.redirect('/groups?updated=1');
+    } catch (error) {
+        try {
+            const group = await groupService.getGroup(request.params.id);
+            await renderEditPage(response, group, {
+                values: body,
+                error: error.message || 'The group could not be updated.',
+                user: request.user,
+                status: error.status || 400,
+            });
+        } catch {
+            response.redirect(
+                `/groups?error=${encodeURIComponent(error.message || 'The group could not be updated.')}`,
+            );
+        }
+    }
+}
+
 module.exports = {
     indexPage,
     createPage,
     create,
+    editPage,
+    update,
     studentsPage,
     removeStudent,
     deleteGroup,

@@ -41,6 +41,47 @@ async function createGroup(data) {
     return groupRepository.create(data);
 }
 
+async function updateGroup(groupId, data) {
+    const group = await getGroupOrThrow(groupId);
+    const updates = {};
+
+    if (data.name !== undefined) updates.name = data.name;
+
+    if (data.gradeId !== undefined) {
+        const grade = await gradeRepository.findById(data.gradeId);
+        if (!grade) {
+            throw HttpError.badRequest('The selected grade does not exist');
+        }
+        updates.gradeId = data.gradeId;
+    }
+
+    if (data.number !== undefined) updates.number = data.number;
+
+    const targetGradeId = updates.gradeId !== undefined ? updates.gradeId : group.gradeId;
+    const targetNumber = updates.number !== undefined ? updates.number : group.number;
+    const duplicate = await groupRepository.findByGradeAndNumber(
+        targetGradeId,
+        targetNumber,
+        group._id,
+    );
+    if (duplicate) {
+        throw HttpError.conflict(
+            'A group with this number already exists in the selected grade',
+        );
+    }
+
+    try {
+        return await groupRepository.updateById(group._id, updates);
+    } catch (error) {
+        if (error.code === 11000) {
+            throw HttpError.conflict(
+                'A group with this number already exists in the selected grade',
+            );
+        }
+        throw error;
+    }
+}
+
 async function assertAssignable(groupId, gradeId) {
     const group = await groupRepository.findById(groupId);
     if (!group || group.isActive === false) {
@@ -105,4 +146,14 @@ async function deleteGroup(groupId) {
     return deleted;
 }
 
-module.exports = { listAvailable, listGroupPage, createGroup, assertAssignable, listStudents, removeStudent, deleteGroup };
+module.exports = {
+    listAvailable,
+    listGroupPage,
+    createGroup,
+    updateGroup,
+    getGroup: getGroupOrThrow,
+    assertAssignable,
+    listStudents,
+    removeStudent,
+    deleteGroup,
+};
