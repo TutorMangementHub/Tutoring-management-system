@@ -36,14 +36,23 @@ function buildWeeks(month, sessions) {
     }
     return weeks;
 }
+function redirectToMonth(response, month) {
+    response.redirect(month ? `/calendar?month=${month}` : '/calendar');
+}
+
 async function editSession(request, response) {
     await sessionService.updateScheduledSession(
         request.validated.params.sessionId,
         request.validated.body,
     );
 
-    const month = request.validated.query.month;
-    response.redirect(month ? `/calendar?month=${month}` : '/calendar');
+    redirectToMonth(response, request.validated.query.month);
+}
+
+async function deleteSession(request, response) {
+    await sessionService.deleteScheduledSession(request.validated.params.sessionId);
+
+    redirectToMonth(response, request.validated.query.month);
 }
 
 async function indexPage(request, response) {
@@ -68,4 +77,4 @@ async function indexPage(request, response) {
     });
 }
 
-module.exports = { indexPage, editSession };
+module.exports = { indexPage, editSession, deleteSession };
