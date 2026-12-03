@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> · Tutor Hub</title>
+    <link rel="stylesheet" href="/css/groups.css">
+</head>
+<body class="workspace-body">
+    <div class="workspace-shell">
+        <%- include('../partials/teacher-sidebar', { active: 'calendar', teacher }) %>
+        <main class="workspace-main">
+            <div class="workspace-content">
+                <header class="page-heading page-heading-row">
+                    <div>
+                        <h1>Calendar</h1>
+                        <p>All scheduled sessions, month by month.</p>
+                    </div>
+                    <nav class="month-nav" aria-label="Choose month">
+                        <a class="secondary-button" href="/calendar?month=<%= prevMonth %>">← Previous</a>
+                        <strong class="month-label"><%= monthLabel %></strong>
+                        <a class="secondary-button" href="/calendar?month=<%= nextMonth %>">Next →</a>
+                    </nav>
+                </header>
+
+                <div class="month-scroll">
+                    <section class="month-grid" aria-label="Sessions in <%= monthLabel %>">
+                        <% ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].forEach((name) => { %>
+                            <div class="month-weekday"><%= name %></div>
+                        <% }) %>
+
+                        <% weeks.forEach((week) => { %>
+                            <% week.forEach((cell) => { %>
+                                <div class="month-cell <%= cell.inMonth ? '' : 'is-outside' %> <%= cell.dateKey === todayKey ? 'is-today' : '' %>">
+                                    <span class="month-day-number"><%= cell.dayNumber %></span>
+                                    <% cell.sessions.forEach((session) => { %>
+                                        <div class="month-session">
+                                            <span class="month-session-time"><%= session.startLabel %>–<%= session.endLabel %></span>
+                                            <span class="month-session-title"><%= session.title %></span>
+                                            <span class="month-session-groups"><%= session.groupNames.join(', ') %></span>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% }) %>
+                        <% }) %>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

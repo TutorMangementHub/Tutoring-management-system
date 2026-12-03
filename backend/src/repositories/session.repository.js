@@ -23,6 +23,19 @@ function findUpcomingForGroup(groupId, { limit = 5, from = new Date() } = {}) {
         .lean();
 }
 
+function findAll({ from, to } = {}) {
+    const filter = {};
+    if (from || to) {
+        filter.sessionDate = {};
+        if (from) filter.sessionDate.$gte = from;
+        if (to) filter.sessionDate.$lte = to;
+    }
+    return Session.find(filter)
+        .populate('groupIds', 'name')
+        .sort({ sessionDate: 1, startMin: 1 })
+        .lean();
+}
+
 function create(data) {
     return Session.create(data);
 }
@@ -36,4 +49,4 @@ function findOverlapping({ groupIds, sessionDate, startMin, endMin }) {
     }).lean();
 }
 
-module.exports = { findForGroup, findUpcomingForGroup, create, findOverlapping };
+module.exports = { findForGroup, findUpcomingForGroup, findAll, create, findOverlapping };
