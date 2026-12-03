@@ -157,7 +157,7 @@ body { margin: 0; background: #0b0b0b; }
 .schedule-session-form .primary-button { min-height: 40px; }
 .schedule-session-form .primary-button:disabled { opacity: .5; cursor: not-allowed; }
 
-/* Teacher month calendar (read-only) */
+/* Teacher month calendar */
 .month-nav { display: flex; align-items: center; gap: 12px; }
 .month-label { min-width: 150px; color: #f5f5f5; font-size: 18px; text-align: center; }
 .month-scroll { overflow-x: auto; }
@@ -172,3 +172,9 @@ body { margin: 0; background: #0b0b0b; }
 .month-session-time { color: #75b5ff; font-weight: 700; }
 .month-session-title { color: #f5f5f5; font-weight: 600; }
 .month-session-groups { color: #9b9b9b; }
+.month-session-edit { margin-top: 5px; }
+.month-session-edit summary { color: #75b5ff; cursor: pointer; }
+.session-edit-form { display: grid; gap: 7px; margin-top: 8px; }
+.session-edit-form label { display: grid; gap: 3px; color: #bdbdbd; }
+.session-edit-form input { width: 100%; min-height: 34px; padding: 4px 6px; border: 1px solid #353535; border-radius: 6px; background: #222; color: #f5f5f5; font: inherit; }
+.session-edit-form .primary-button { padding: 7px 10px; font-size: 12px; }

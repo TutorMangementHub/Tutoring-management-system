@@ -36,6 +36,16 @@ function buildWeeks(month, sessions) {
     }
     return weeks;
 }
+async function editSession(request, response) {
+    await sessionService.updateScheduledSession(
+        request.validated.params.sessionId,
+        request.validated.body,
+    );
+
+    const month = request.validated.query.month;
+    response.redirect(month ? `/calendar?month=${month}` : '/calendar');
+}
+
 async function indexPage(request, response) {
     const { month } = request.validated.query;
 
@@ -58,4 +68,4 @@ async function indexPage(request, response) {
     });
 }
 
-module.exports = { indexPage };
+module.exports = { indexPage, editSession };

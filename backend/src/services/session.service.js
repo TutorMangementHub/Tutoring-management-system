@@ -38,6 +38,10 @@ function parseDay(value) {
     return date;
 }
 
+function parseTime(value) {
+    const [hours, minutes] = value.split(':').map(Number);
+    return hours * 60 + minutes;
+}
 
 function toDisplay(session) {
     return {
@@ -108,6 +112,28 @@ async function getTeacherCalendar({ month } = {}) {
     };
 }
 
+async function updateScheduledSession(sessionId, { title, sessionDate, startTime, endTime }) {
+    const startMin = parseTime(startTime);
+    const endMin = parseTime(endTime);
+
+    if (startMin >= endMin) {
+        throw HttpError.badRequest('End time must be after start time');
+    }
+
+    const session = await sessionRepository.updateById(sessionId, {
+        title,
+        sessionDate: parseDay(sessionDate),
+        startMin,
+        endMin,
+    });
+
+    if (!session) {
+        throw HttpError.notFound('Scheduled session not found');
+    }
+
+    return session;
+}
+
 async function createFromRecommendation({ gradeId, day, startMin, sessionDate }) {
     const recommendations = await recommendationService.getRecommendations({ gradeId });
     const match = recommendations.find(
@@ -153,5 +179,6 @@ module.exports = {
     getStudentCalendar,
     getStudentUpcoming,
     getTeacherCalendar,
+    updateScheduledSession,
     createFromRecommendation,
 };
