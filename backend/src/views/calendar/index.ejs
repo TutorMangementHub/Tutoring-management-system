@@ -38,6 +38,28 @@
                                             <span class="month-session-time"><%= session.startLabel %>–<%= session.endLabel %></span>
                                             <span class="month-session-title"><%= session.title %></span>
                                             <span class="month-session-groups"><%= session.groupNames.join(', ') %></span>
+                                            <details class="month-session-edit">
+                                                <summary>Edit session</summary>
+                                                <form class="session-edit-form" method="post" action="/calendar/sessions/<%= session.id %>/edit?month=<%= month %>">
+                                                    <label>
+                                                        Title
+                                                        <input type="text" name="title" value="<%= session.title %>" required>
+                                                    </label>
+                                                    <label>
+                                                        Date
+                                                        <input type="date" name="sessionDate" value="<%= session.dateKey %>" required>
+                                                    </label>
+                                                    <label>
+                                                        Start time
+                                                        <input type="time" name="startTime" value="<%= session.startLabel %>" required>
+                                                    </label>
+                                                    <label>
+                                                        End time
+                                                        <input type="time" name="endTime" value="<%= session.endLabel %>" required>
+                                                    </label>
+                                                    <button class="primary-button" type="submit">Save changes</button>
+                                                </form>
+                                            </details>
                                         </div>
                                     <% }) %>
                                 </div>

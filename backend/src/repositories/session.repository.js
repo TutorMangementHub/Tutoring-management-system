@@ -40,6 +40,10 @@ function create(data) {
     return Session.create(data);
 }
 
+function updateById(id, data) {
+    return Session.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+}
+
 function findOverlapping({ groupIds, sessionDate, startMin, endMin }) {
     return Session.findOne({
         groupIds: { $in: groupIds },
@@ -49,4 +53,4 @@ function findOverlapping({ groupIds, sessionDate, startMin, endMin }) {
     }).lean();
 }
 
-module.exports = { findForGroup, findUpcomingForGroup, findAll, create, findOverlapping };
+module.exports = { findForGroup, findUpcomingForGroup, findAll, create, updateById, findOverlapping };
