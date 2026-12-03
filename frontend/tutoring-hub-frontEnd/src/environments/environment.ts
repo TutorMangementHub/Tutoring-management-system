@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://40.66.48.122:3000',
+  apiUrl: 'https://40-66-48-122.sslip.io/tutor-api',
 };

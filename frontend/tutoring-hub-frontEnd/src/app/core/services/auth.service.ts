@@ -26,18 +26,18 @@ export class AuthService {
 
   login(payload: LoginPayload): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${environment.apiUrl}/api/auth/login`, payload)
+      .post<AuthResponse>(`${environment.apiUrl}/auth/login`, payload)
       .pipe(tap((response) => this.saveSession(response)));
   }
 
   register(payload: RegisterPayload): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${environment.apiUrl}/api/auth/register`, payload)
+      .post<AuthResponse>(`${environment.apiUrl}/auth/register`, payload)
       .pipe(tap((response) => this.saveSession(response)));
   }
 
-  grades(): Observable<Grade[]> { return this.http.get<Grade[]>(`${environment.apiUrl}/api/grades`); }
-  groups(): Observable<Group[]> { return this.http.get<Group[]>(`${environment.apiUrl}/api/groups`); }
+  grades(): Observable<Grade[]> { return this.http.get<Grade[]>(`${environment.apiUrl}/grades`); }
+  groups(): Observable<Group[]> { return this.http.get<Group[]>(`${environment.apiUrl}/groups`); }
 
   logout(): void {
     localStorage.removeItem(tokenKey);
