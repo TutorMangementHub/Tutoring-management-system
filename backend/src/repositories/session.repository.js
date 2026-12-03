@@ -44,6 +44,10 @@ function updateById(id, data) {
     return Session.findByIdAndUpdate(id, data, { new: true, runValidators: true });
 }
 
+function deleteById(id) {
+    return Session.findByIdAndDelete(id).lean();
+}
+
 function findOverlapping({ groupIds, sessionDate, startMin, endMin }) {
     return Session.findOne({
         groupIds: { $in: groupIds },
@@ -53,4 +57,4 @@ function findOverlapping({ groupIds, sessionDate, startMin, endMin }) {
     }).lean();
 }
 
-module.exports = { findForGroup, findUpcomingForGroup, findAll, create, updateById, findOverlapping };
+module.exports = { findForGroup, findUpcomingForGroup, findAll, create, updateById, deleteById, findOverlapping };

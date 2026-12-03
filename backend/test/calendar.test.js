@@ -3,7 +3,7 @@ const test = require('node:test');
 
 const {
     monthQuerySchema,
-    editSessionParamsSchema,
+    sessionParamsSchema,
     editSessionBodySchema,
 } = require('../src/schemas/session.schema');
 const sessionRepository = require('../src/repositories/session.repository');
@@ -63,8 +63,8 @@ test('monthQuerySchema accepts YYYY-MM and rejects other formats', () => {
     assert.equal(monthQuerySchema.safeParse({ month: '2026-1' }).success, false);
 });
 
-test('edit session schemas accept a valid session id and form', () => {
-    assert.equal(editSessionParamsSchema.safeParse({ sessionId: '65f000000000000000000012' }).success, true);
+test('session schemas accept a valid session id and form', () => {
+    assert.equal(sessionParamsSchema.safeParse({ sessionId: '65f000000000000000000012' }).success, true);
     assert.equal(editSessionBodySchema.safeParse({
         title: 'Math revision',
         sessionDate: '2026-12-10',
@@ -74,7 +74,7 @@ test('edit session schemas accept a valid session id and form', () => {
 });
 
 test('edit session schemas reject invalid ids and time formats', () => {
-    assert.equal(editSessionParamsSchema.safeParse({ sessionId: 'bad-id' }).success, false);
+    assert.equal(sessionParamsSchema.safeParse({ sessionId: 'bad-id' }).success, false);
     assert.equal(editSessionBodySchema.safeParse({
         title: 'Math revision',
         sessionDate: '2026-12-10',
@@ -167,6 +167,57 @@ test('a teacher cannot save a session when the end time is not after the start t
     assert.equal(updateById.mock.calls.length, 0);
 });
 
+test('POST /calendar/sessions/:sessionId/delete redirects anonymous users to login', async () => {
+    const response = await postForm('/calendar/sessions/65f000000000000000000012/delete', null, {});
+
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get('location'), '/login');
+});
+
+test('POST /calendar/sessions/:sessionId/delete forbids students', async () => {
+    const response = await postForm('/calendar/sessions/65f000000000000000000012/delete', studentToken, {});
+
+    assert.equal(response.status, 403);
+});
+
+test('a teacher can delete a scheduled session and return to the same month', async (t) => {
+    const deleteById = t.mock.method(sessionRepository, 'deleteById', async () => ({
+        _id: '65f000000000000000000012',
+    }));
+
+    const response = await postForm(
+        '/calendar/sessions/65f000000000000000000012/delete?month=2026-12',
+        teacherToken,
+        {},
+    );
+
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get('location'), '/calendar?month=2026-12');
+    assert.equal(deleteById.mock.calls.length, 1);
+    assert.equal(deleteById.mock.calls[0].arguments[0], '65f000000000000000000012');
+});
+
+test('a teacher cannot delete a session with a malformed id', async (t) => {
+    const deleteById = t.mock.method(sessionRepository, 'deleteById', async () => ({}));
+
+    const response = await postForm('/calendar/sessions/not-an-id/delete', teacherToken, {});
+
+    assert.equal(response.status, 400);
+    assert.equal(deleteById.mock.calls.length, 0);
+});
+
+test('deleting a session that does not exist returns 404', async (t) => {
+    t.mock.method(sessionRepository, 'deleteById', async () => null);
+
+    const response = await postForm(
+        '/calendar/sessions/65f000000000000000000099/delete',
+        teacherToken,
+        {},
+    );
+
+    assert.equal(response.status, 404);
+});
+
 test('GET /calendar shows a session on its day with month navigation', async (t) => {
     const findAll = stubTeacherPage(t, [
         {
@@ -196,6 +247,7 @@ test('GET /calendar shows a session on its day with month navigation', async (t)
     assert.match(html, /name="startTime" value="10:00"/);
     assert.match(html, /name="endTime" value="12:00"/);
     assert.match(html, /calendar\/sessions\/s1\/edit\?month=2026-12/);
+    assert.match(html, /calendar\/sessions\/s1\/delete\?month=2026-12/);
     assert.match(html, /Group A, Group B/);
     assert.doesNotMatch(html, /Sunday/);
 });

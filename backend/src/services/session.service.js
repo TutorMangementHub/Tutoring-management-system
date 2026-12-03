@@ -134,6 +134,16 @@ async function updateScheduledSession(sessionId, { title, sessionDate, startTime
     return session;
 }
 
+async function deleteScheduledSession(sessionId) {
+    const session = await sessionRepository.deleteById(sessionId);
+
+    if (!session) {
+        throw HttpError.notFound('Scheduled session not found');
+    }
+
+    return session;
+}
+
 async function createFromRecommendation({ gradeId, day, startMin, sessionDate }) {
     const recommendations = await recommendationService.getRecommendations({ gradeId });
     const match = recommendations.find(
@@ -180,5 +190,6 @@ module.exports = {
     getStudentUpcoming,
     getTeacherCalendar,
     updateScheduledSession,
+    deleteScheduledSession,
     createFromRecommendation,
 };

@@ -5,7 +5,7 @@ const validate = require('../../middleware/validate');
 const controller = require('../../controllers/web/calendar.controller');
 const {
     monthQuerySchema,
-    editSessionParamsSchema,
+    sessionParamsSchema,
     editSessionBodySchema,
 } = require('../../schemas/session.schema');
 
@@ -24,9 +24,18 @@ router.post(
     authenticateWeb,
     authorize('TEACHER'),
     validate(monthQuerySchema, 'query'),
-    validate(editSessionParamsSchema, 'params'),
+    validate(sessionParamsSchema, 'params'),
     validate(editSessionBodySchema),
     controller.editSession,
+);
+
+router.post(
+    '/calendar/sessions/:sessionId/delete',
+    authenticateWeb,
+    authorize('TEACHER'),
+    validate(monthQuerySchema, 'query'),
+    validate(sessionParamsSchema, 'params'),
+    controller.deleteSession,
 );
 
 module.exports = router;

@@ -60,6 +60,9 @@
                                                     <button class="primary-button" type="submit">Save changes</button>
                                                 </form>
                                             </details>
+                                            <form class="month-session-delete" method="post" action="/calendar/sessions/<%= session.id %>/delete?month=<%= month %>">
+                                                <button class="danger-button" type="submit">Delete session</button>
+                                            </form>
                                         </div>
                                     <% }) %>
                                 </div>

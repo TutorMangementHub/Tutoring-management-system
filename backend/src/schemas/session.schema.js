@@ -4,7 +4,7 @@ const { DAYS } = require('./freeSlot.schema');
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date in YYYY-MM-DD format');
 const timeOnly = z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Use a time in HH:MM format');
 
-const editSessionParamsSchema = z.object({
+const sessionParamsSchema = z.object({
     sessionId: objectId,
 });
 
@@ -42,7 +42,7 @@ module.exports = {
     calendarQuerySchema,
     upcomingQuerySchema,
     monthQuerySchema,
-    editSessionParamsSchema,
+    sessionParamsSchema,
     editSessionBodySchema,
     scheduleSessionParamsSchema,
     scheduleSessionBodySchema,
