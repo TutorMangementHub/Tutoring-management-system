@@ -11,12 +11,12 @@ export class ScheduleService {
   /** Sessions of my group between two days (YYYY-MM-DD). */
   calendar(from: string, to: string): Observable<Session[]> {
     const params = new HttpParams().set('from', from).set('to', to);
-    return this.http.get<Session[]>(`${environment.apiUrl}/api/sessions/mine`, { params });
+    return this.http.get<Session[]>(`${environment.apiUrl}/sessions/mine`, { params });
   }
 
   /** My group's next sessions. */
   upcoming(limit = 5): Observable<Session[]> {
     const params = new HttpParams().set('limit', limit);
-    return this.http.get<Session[]>(`${environment.apiUrl}/api/sessions/mine/upcoming`, { params });
+    return this.http.get<Session[]>(`${environment.apiUrl}/sessions/mine/upcoming`, { params });
   }
 }
